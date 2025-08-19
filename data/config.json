@@ -1,0 +1,11 @@
+{
+    "wifi": {
+      "ssid": "MyESP",
+      "password": "12345678"
+    },
+    "todos": [
+      { "id": 1, "task": "Belajar ESP8266", "done": false },
+      { "id": 2, "task": "Coba CRUD JSON", "done": true }
+    ]
+  }
+  

@@ -1,0 +1,1 @@
+To upload index.html & config.json, type ```pio run --target uploadfs``` in terminal to upload them into SPIFFS/LittleFS

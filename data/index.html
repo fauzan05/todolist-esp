@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>ESP8266 Todo List</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        #task {
+            flex: 1;
+            min-width: 250px;
+            padding: 15px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        #task:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        #todo-list {
+            list-style: none;
+        }
+
+        li {
+            background: white;
+            margin: 12px 0;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        li:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border-color: #e1e8ed;
+        }
+
+        li span {
+            flex: 1;
+            font-size: 16px;
+            color: #333;
+            min-width: 150px;
+            word-break: break-word;
+        }
+
+        li input[type="text"] {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            min-width: 150px;
+        }
+
+        li input[type="text"]:focus {
+            border-color: #667eea;
+        }
+
+        .btn-edit {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-edit:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .btn-save {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-save:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .btn-cancel {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-cancel:hover {
+            background: #4b5563;
+            transform: translateY(-1px);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #6b7280;
+            font-style: italic;
+            padding: 40px 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .input-container {
+                flex-direction: column;
+            }
+
+            #task {
+                min-width: unset;
+            }
+
+            li {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            li span {
+                min-width: unset;
+                margin-bottom: 10px;
+            }
+
+            li input[type="text"] {
+                min-width: unset;
+                margin-bottom: 10px;
+            }
+
+            .button-group {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* Fade in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        li {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Todo List</h1>
+        <div class="input-container">
+            <input type="text" id="task" placeholder="Tambahkan tugas baru...">
+            <button class="btn-primary" onclick="addTodo()">+ Tambah</button>
+        </div>
+        <ul id="todo-list"></ul>
+    </div>
+
+    <script>
+        async function fetchTodos() {
+            let res = await fetch('/api/todos');
+            let todos = await res.json();
+            let list = document.getElementById('todo-list');
+            list.innerHTML = '';
+            
+            if (todos.length === 0) {
+                list.innerHTML = '<div class="empty-state">Belum ada tugas. Yuk tambahkan yang pertama!</div>';
+                return;
+            }
+            
+            todos.forEach(t => {
+                let li = document.createElement('li');
+    
+                // span buat text
+                let span = document.createElement('span');
+                span.textContent = t.task;
+                li.appendChild(span);
+    
+                // container untuk tombol
+                let buttonGroup = document.createElement('div');
+                buttonGroup.className = 'button-group';
+    
+                // tombol edit
+                let edit = document.createElement('button');
+                edit.className = 'btn-edit';
+                edit.textContent = "Edit";
+                edit.onclick = () => editTodo(li, t);
+                buttonGroup.appendChild(edit);
+    
+                // tombol delete
+                let del = document.createElement('button');
+                del.className = 'btn-delete';
+                del.textContent = "Hapus";
+                del.onclick = () => deleteTodo(t.id);
+                buttonGroup.appendChild(del);
+                
+                li.appendChild(buttonGroup);
+                list.appendChild(li);
+            });
+        }
+    
+        function editTodo(li, todo) {
+            li.innerHTML = '';
+    
+            let input = document.createElement('input');
+            input.type = "text";
+            input.value = todo.task;
+            li.appendChild(input);
+            
+            let buttonGroup = document.createElement('div');
+            buttonGroup.className = 'button-group';
+    
+            let save = document.createElement('button');
+            save.className = 'btn-save';
+            save.textContent = "Simpan";
+            save.onclick = () => updateTodo(todo.id, input.value);
+            buttonGroup.appendChild(save);
+    
+            let cancel = document.createElement('button');
+            cancel.className = 'btn-cancel';
+            cancel.textContent = "Batal";
+            cancel.onclick = fetchTodos;
+            buttonGroup.appendChild(cancel);
+            
+            li.appendChild(buttonGroup);
+            input.focus();
+        }
+    
+        async function updateTodo(id, task) {
+            if (!task.trim()) return;
+            await fetch('/api/todos?id=' + id, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ task })
+            });
+            fetchTodos();
+        }
+    
+        async function addTodo() {
+            let task = document.getElementById('task').value;
+            if (!task.trim()) return;
+            await fetch('/api/todos', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ task })
+            });
+            document.getElementById('task').value = '';
+            fetchTodos();
+        }
+    
+        async function deleteTodo(id) {
+            if (confirm('Yakin ingin menghapus tugas ini?')) {
+                await fetch('/api/todos?id=' + id, { method: 'DELETE' });
+                fetchTodos();
+            }
+        }
+        
+        // Allow Enter key to add todo
+        document.getElementById('task').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+    
+        fetchTodos();
+    </script>    
+</body>
+
+</html>
